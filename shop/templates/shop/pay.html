@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Pay with M-Pesa{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:500px">
+    <div class="card shadow">
+        <div class="card-body text-center p-5">
+            <div style="background:#4caf50;width:80px;height:80px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center">
+                <i class="fas fa-mobile-alt fa-2x text-white"></i>
+            </div>
+            <h3>Pay with M-Pesa</h3>
+            <p class="text-muted">Order #{{ order.id }}</p>
+            <h2 class="text-success my-4">KES {{ order.total }}</h2>
+            <div class="mb-3">
+                <label class="form-label">M-Pesa Phone Number</label>
+                <input type="tel" id="phone" class="form-control text-center fs-5" value="{{ order.phone }}" placeholder="0712345678">
+            </div>
+            <button id="payBtn" class="btn btn-brand btn-lg w-100" onclick="payNow()">
+                <i class="fas fa-paper-plane me-2"></i>Pay Now
+            </button>
+            <div id="status" class="mt-4" style="display:none"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function payNow() {
+    const btn = document.getElementById('payBtn');
+    const status = document.getElementById('status');
+    const phone = document.getElementById('phone').value;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending to your phone...';
+    status.style.display = 'block';
+    status.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin me-2"></i>Sending STK push to ' + phone + '...</div>';
+    
+    fetch("{% url 'initiate_mpesa' order.id %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}'},
+        body: 'phone=' + encodeURIComponent(phone)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            status.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>' + data.message + '</div>';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Waiting for confirmation...';
+            // Poll for payment confirmation
+            let attempts = 0;
+            const poll = setInterval(() => {
+                attempts++;
+                fetch("{% url 'check_payment' order.id %}").then(r => r.json()).then(d => {
+                    if (d.paid) {
+                        clearInterval(poll);
+                        status.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>Payment confirmed! Receipt: ' + d.receipt + '</div>';
+                        btn.innerHTML = '<i class="fas fa-check me-2"></i>Payment Complete';
+                        btn.classList.remove('btn-brand');
+                        btn.classList.add('btn-success');
+                    } else if (attempts > 30) {
+                        clearInterval(poll);
+                        status.innerHTML = '<div class="alert alert-warning">Payment not yet received. Check your M-Pesa messages and refresh.</div>';
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-redo me-2"></i>Try Again';
+                    }
+                });
+            }, 5000);
+        } else {
+            status.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-circle me-2"></i>' + data.message + '</div>';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Pay Now';
+        }
+    })
+    .catch(err => {
+        status.innerHTML = '<div class="alert alert-danger">Network error. Please try again.</div>';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Pay Now';
+    });
+}
+</script>
+{% endblock %}

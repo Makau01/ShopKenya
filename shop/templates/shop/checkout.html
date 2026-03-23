@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:600px">
+    <h2>Checkout</h2>
+    <form method="post" class="mt-4">{% csrf_token %}
+        <div class="mb-3"><label class="form-label">Full Name</label><input name="full_name" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Phone (M-Pesa)</label><input name="phone" class="form-control" placeholder="0712345678" required></div>
+        <div class="mb-3"><label class="form-label">Delivery Address</label><textarea name="address" class="form-control" rows="3" required></textarea></div>
+        <hr>
+        <h5>Order Summary</h5>
+        {% for item in cart.items.all %}
+        <div class="d-flex justify-content-between"><span>{{ item.product.name }} x{{ item.quantity }}</span><span>KES {{ item.subtotal }}</span></div>
+        {% endfor %}
+        <hr><div class="d-flex justify-content-between fw-bold"><span>Total</span><span>KES {{ cart.total }}</span></div>
+        <button class="btn btn-brand btn-lg w-100 mt-4" type="submit"><i class="fas fa-lock me-2"></i>Place Order & Pay</button>
+    </form>
+</div>
+{% endblock %}

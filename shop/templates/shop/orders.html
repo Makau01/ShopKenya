@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h2>My Orders</h2>
+    {% for order in orders %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h6>Order #{{ order.id }} - {{ order.created|date:"d M Y" }}</h6>
+                <span class="badge bg-{% if order.status == 'paid' %}success{% elif order.status == 'delivered' %}primary{% else %}warning{% endif %}">{{ order.get_status_display }}</span>
+            </div>
+            <p>Total: <strong>KES {{ order.total }}</strong> {% if order.mpesa_receipt %} | Receipt: {{ order.mpesa_receipt }}{% endif %}</p>
+        </div>
+    </div>
+    {% empty %}<p>No orders yet.</p>{% endfor %}
+</div>
+{% endblock %}

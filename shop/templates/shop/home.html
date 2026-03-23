@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Welcome to ShopKenya</h1>
+        <p class="lead mt-3">Shop the best products online. Pay instantly with M-Pesa!</p>
+        <a href="{% url 'product_list' %}" class="btn btn-light btn-lg mt-3"><i class="fas fa-shopping-bag me-2"></i>Start Shopping</a>
+    </div>
+</section>
+
+<!-- Featured Products Carousel -->
+{% if featured %}
+<section class="carousel-section py-5">
+    <div class="container">
+        <h2 class="text-center mb-4 fw-bold">Featured Products</h2>
+        <div id="featuredCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                {% for product in featured %}
+                <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active" aria-current="true"{% endif %} aria-label="Slide {{ forloop.counter }}"></button>
+                {% endfor %}
+            </div>
+            <div class="carousel-inner">
+                {% for product in featured %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" class="d-block w-100 carousel-image" alt="{{ product.name }}">
+                            {% else %}
+                            <div class="no-image-placeholder">No Image</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-center text-md-start">
+                            <h3 class="carousel-title">{{ product.name }}</h3>
+                            <p class="carousel-description">{{ product.description|truncatechars:150 }}</p>
+                            <p class="carousel-price text-success fw-bold fs-4">KES {{ product.price }}</p>
+                            <div class="carousel-buttons">
+                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline-primary me-2">View Details</a>
+                                <a href="{% url 'add_to_cart' product.id %}" class="btn btn-brand">Add to Cart</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<div class="container my-5">
+    {% if categories %}
+    <h3 class="mb-4">Categories</h3>
+    <div class="row g-3 mb-5">
+        {% for cat in categories %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'product_by_category' cat.slug %}" class="text-decoration-none">
+                <div class="card text-center p-3"><h6>{{ cat.name }}</h6></div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <h3 class="mb-4">More Products</h3>
+    <div class="row g-4">
+        {% for product in featured %}
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                {% if product.image %}<img src="{{ product.image.url }}" class="card-img-top" style="height:200px;object-fit:cover">{% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ product.name }}</h6>
+                    <p class="text-success fw-bold">KES {{ product.price }}</p>
+                    <a href="{% url 'product_detail' product.slug %}" class="btn btn-sm btn-outline-success">View</a>
+                    <a href="{% url 'add_to_cart' product.id %}" class="btn btn-sm btn-brand">Add to Cart</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No products yet. Add some via the admin panel!</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.carousel-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    margin: 2rem 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.carousel-image {
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    height: 400px;
+    object-fit: cover;
+}
+
+.carousel-image:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+}
+
+.carousel-title {
+    color: var(--brand-dark);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    animation: slideInLeft 0.8s ease-out;
+}
+
+.carousel-description {
+    color: #666;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.carousel-price {
+    animation: bounceIn 0.8s ease-out 0.4s both;
+}
+
+.carousel-buttons .btn {
+    transition: all 0.3s ease;
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+}
+
+.carousel-buttons .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.carousel-control-prev, .carousel-control-next {
+    width: 5%;
+}
+
+.carousel-control-prev-icon, .carousel-control-next-icon {
+    background-color: var(--brand);
+    border-radius: 50%;
+    padding: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.carousel-control-prev-icon:hover, .carousel-control-next-icon:hover {
+    background-color: var(--brand-light);
+}
+
+.carousel-indicators button {
+    background-color: var(--brand);
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+    margin: 0 5px;
+    transition: all 0.3s ease;
+}
+
+.carousel-indicators button.active {
+    background-color: var(--brand-light);
+    transform: scale(1.2);
+}
+
+.no-image-placeholder {
+    height: 400px;
+    background: linear-gradient(135deg, #ddd 0%, #bbb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 1.5rem;
+    border-radius: 15px;
+}
+
+@keyframes slideInLeft {
+    from { transform: translateX(-50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Smooth carousel transitions */
+.carousel-fade .carousel-item {
+    transition: opacity 0.8s ease-in-out;
+}
+
+.carousel-fade .carousel-item.active {
+    opacity: 1;
+}
+
+.carousel-fade .carousel-item-next,
+.carousel-fade .carousel-item-prev {
+    opacity: 0;
+}
+</style>
+{% endblock %}

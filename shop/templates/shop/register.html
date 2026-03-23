@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:400px">
+    <h2 class="text-center">Create Account</h2>
+    <form method="post" class="mt-4">{% csrf_token %}
+        <div class="mb-3"><label class="form-label">Username</label><input name="username" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+        <button class="btn btn-brand w-100">Register</button>
+    </form>
+    <p class="text-center mt-3">Have an account? <a href="{% url 'login' %}">Login</a></p>
+</div>
+{% endblock %}
